@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>One Minute Excel</title>
+<meta name="description" content="Pick a topic, answer five quick questions in a minute, and see how much Excel you remember.">
+<meta property="og:title" content="One Minute Excel">
+<meta property="og:description" content="Pick a topic. Five quick questions. One minute.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='5' fill='%231d6b52'/><path d='M7 12h18M7 20h18M13 7v18' stroke='white' stroke-width='2.5'/></svg>">
+<style>
+:root{
+  --ink:#14281f; --soft:#4d6158; --line:#cfdad4; --head:#edf3ef; --paper:#fff; --desk:#dfe9e3;
+  --sel:#1d6b52; --sel-pale:#e2f1ea; --sun:#ffcf4a; --miss:#a33a1e; --miss-pale:#fdeee8;
+  --cell:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  --body:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",sans-serif;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--desk);color:var(--ink);font:1.0625rem/1.55 var(--body)}
+a{color:var(--sel)}
+.book{max-width:46rem;margin:0 auto;background:var(--paper);min-height:100vh;display:flex;flex-direction:column}
+@media(min-width:50rem){.book{margin:2rem auto;min-height:0;border:1px solid #b4c6bc;border-radius:6px;overflow:clip}}
+
+/* the bar at the top works like Excel's formula bar */
+.bar{position:sticky;top:0;z-index:2;display:flex;align-items:stretch;background:var(--paper);border-bottom:1px solid var(--line);font-family:var(--cell);font-size:.95rem}
+.bar .name{padding:.7rem .9rem;border-right:1px solid var(--line);background:var(--head);min-width:4.2rem;text-align:center}
+.bar .fx{padding:.7rem .9rem;flex:1;overflow-wrap:anywhere}
+.fill{position:absolute;left:0;bottom:-1px;height:4px;width:100%;background:var(--sel);transform-origin:left}
+.fill.low{background:var(--miss)}
+
+main{padding:1.6rem 1.25rem 2.2rem;flex:1}
+@media(min-width:40rem){main{padding:2.2rem 2.4rem 2.6rem}}
+h1{font-size:clamp(2.1rem,8vw,3.3rem);line-height:1.02;letter-spacing:-.035em;margin:0 0 .8rem;font-weight:800;text-wrap:balance}
+h1:focus,h2:focus{outline:none}
+.lead{margin:0 0 1.6rem;max-width:34rem;font-size:1.15rem}
+
+/* topics are rows in a sheet */
+.sheet{width:100%;border:1px solid var(--line);border-bottom:0;margin:0 0 1.3rem}
+.cols,.topic{display:grid;grid-template-columns:2.4rem 1fr 6.6rem}
+.cols span{background:var(--head);border-bottom:1px solid var(--line);border-right:1px solid var(--line);text-align:center;font:.85rem var(--cell);color:var(--soft);padding:.25rem}
+.cols span:last-child,.topic>span:last-child{border-right:0}
+.topic{width:100%;border:0;border-bottom:1px solid var(--line);background:none;padding:0;text-align:left;font:inherit;color:inherit;cursor:pointer;position:relative}
+.topic>span{padding:.95rem .9rem;border-right:1px solid var(--line)}
+.topic .n{background:var(--head);font:.85rem var(--cell);color:var(--soft);padding:.95rem 0;text-align:center;display:grid;place-items:center}
+.topic b{display:block;font-size:1.2rem;letter-spacing:-.01em}
+.topic small{color:var(--soft);font-size:.95rem}
+.topic .last{font:.9rem var(--cell);display:grid;place-items:center;text-align:center}
+.topic:hover .n,.topic:focus-visible .n{background:var(--sel);color:#fff}
+.topic:hover,.topic:focus-visible{background:var(--sel-pale)}
+.topic:focus-visible{outline:3px solid var(--sel);outline-offset:-3px;z-index:1}
+
+.slow{display:flex;gap:.65rem;align-items:flex-start;margin:0;cursor:pointer}
+input[type=checkbox],input[type=radio]{accent-color:var(--sel);width:1.2rem;height:1.2rem;margin:.18rem 0 0;flex:none}
+
+fieldset{border:0;border-top:1px solid var(--line);margin:0;padding:1.5rem 0 1.6rem;min-width:0}
+fieldset:first-of-type{border-top:0;padding-top:.4rem}
+legend{padding:0;float:left;width:100%;font-weight:700;font-size:1.2rem;line-height:1.35;margin-bottom:.7rem}
+legend+*{clear:both}
+.info{margin:0 0 .25rem;color:var(--soft);font-weight:400;font-size:1rem;display:block;line-height:1.5}
+.opt{display:flex;gap:.7rem;padding:.65rem .8rem;border:1px solid var(--line);margin-top:-1px;cursor:pointer}
+.opt:hover{background:var(--head)}
+.opt:has(input:checked){background:var(--sel-pale);box-shadow:inset 0 0 0 2px var(--sel);position:relative}
+.opt:has(input:focus-visible){outline:3px solid var(--sel);outline-offset:2px;position:relative;z-index:1}
+.opt input:focus{outline:none}
+
+.mini{border-collapse:collapse;font:.95rem var(--cell);margin:0 0 .9rem;background:#fff}
+.mini th{background:var(--head);color:var(--soft);font-weight:400;border:1px solid var(--line);padding:.2rem .7rem;min-width:2.2rem}
+.mini td{border:1px solid var(--line);padding:.2rem .8rem;min-width:4rem}
+.mini td.r{text-align:right}
+.mini .hot{box-shadow:inset 0 0 0 2.5px var(--sel)}
+.mini .spot{background:var(--sun);color:var(--ink)}
+
+.btn{font:inherit;font-weight:700;border-radius:5px;border:2px solid var(--sel);background:var(--sel);color:#fff;padding:.75rem 1.4rem;cursor:pointer}
+.btn:hover{background:#14513d;border-color:#14513d}
+.btn.quiet{background:#fff;color:var(--sel)}
+.btn.quiet:hover{background:var(--sel-pale)}
+.btn:focus-visible,a:focus-visible{outline:3px solid var(--sun);outline-offset:2px;box-shadow:0 0 0 2px var(--ink)}
+.row{display:flex;flex-wrap:wrap;gap:.8rem;margin-top:1.6rem}
+
+.cells{display:flex;gap:0;margin:0 0 1.1rem}
+.cells i{width:3rem;height:2.4rem;border:1px solid var(--line);margin-left:-1px;display:grid;place-items:center;font:700 1.1rem var(--cell);font-style:normal}
+.cells .y{background:var(--sel);color:#fff;border-color:var(--sel)}
+.cells .n{background:var(--miss-pale);color:var(--miss)}
+.next{background:var(--sel-pale);padding:1rem 1.15rem;margin:0 0 .4rem}
+.next p{margin:0}
+.next p+p{margin-top:.5rem}
+.ans{border-top:1px solid var(--line);padding:1.2rem 0}
+.ans h3{margin:0 0 .45rem;font-size:1.1rem;line-height:1.35}
+.ans p{margin:.2rem 0}
+.mark{font-weight:700}
+.ok{color:var(--sel)} .no{color:var(--miss)}
+.why{color:var(--soft)}
+footer{border-top:1px solid var(--line);background:var(--head);padding:1rem 1.25rem;font-size:.92rem;color:var(--soft)}
+@media(min-width:40rem){footer{padding:1rem 2.4rem}}
+footer p{margin:0}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media(max-width:26rem){.cols,.topic{grid-template-columns:1.9rem 1fr 5rem}.topic>span{padding-inline:.65rem}.topic .n{padding-inline:0}}
+</style>
+</head>
+<body>
+<div class="book">
+  <div class="bar"><span class="name" id="cell" aria-hidden="true">A1</span><span class="fx" id="fx">One Minute Excel</span><span class="fill" id="fill" hidden></span></div>
+  <p class="sr" role="status" id="say"></p>
+
+  <main id="home">
+    <h1 tabindex="-1">Got a minute for Excel?</h1>
+    <p class="lead">Pick a topic. You’ll get five quick questions and one minute to answer them. Then you’ll see your score and the right answers.</p>
+    <div class="sheet">
+      <div class="cols" aria-hidden="true"><span></span><span>A</span><span>B</span></div>
+      <div id="topics"></div>
+    </div>
+    <label class="slow"><input type="checkbox" id="slow"><span>I’d rather take my time, with no clock</span></label>
+  </main>
+
+  <main id="quiz" hidden>
+    <h2 class="sr" tabindex="-1" id="qh"></h2>
+    <form id="form"></form>
+  </main>
+
+  <main id="result" hidden>
+    <h1 tabindex="-1" id="rh"></h1>
+    <div class="cells" id="cells" aria-hidden="true"></div>
+    <div class="next" id="next"></div>
+    <div class="row"><button class="btn" type="button" id="again">Try this topic again</button><button class="btn quiet" type="button" id="back">Back to the topics</button></div>
+    <h2 style="margin:2rem 0 .8rem">The answers</h2>
+    <div id="answers"></div>
+    <div class="row"><button class="btn quiet" type="button" id="back2">Back to the topics</button></div>
+  </main>
+
+  <footer><p>Made by Lita Doolan to go with <a href="https://www.udemy.com/course/learn-excel-from-scratch/">Learn Excel for Business Today</a> on Udemy. Your scores stay on this device. Menus can vary a little between versions of Excel. This page isn’t connected with Microsoft.</p></footer>
+</div>
+
+<script>
+/* To change the quiz, edit TOPICS. In each question the FIRST answer is the right one.
+   The page mixes up the order each time. */
+const grid=(cols,rows)=>'<table class="mini"><tr><th scope="col"><span class="sr">Row</span></th>'+cols.map(c=>`<th scope="col">${c}</th>`).join('')+'</tr>'+rows.map((r,i)=>`<tr><th scope="row">${i+1}</th>`+r.map(c=>{const a=[].concat(c);return `<td class="${a[1]||''}">${a[0]}</td>`}).join('')+'</tr>').join('')+'</table>';
+const TOPICS=[
+{id:'basics',name:'The very basics',about:'Selecting, moving and adding up',look:['How to create simple formulae','Adding style to your Excel document'],q:[
+ {i:'There’s a quick way to change the font on a whole sheet in one go.',q:'How do you select everything on the sheet?',
+  p:'<table class="mini"><tr><th scope="col" class="spot">◢</th><th scope="col">A</th><th scope="col">B</th></tr><tr><th scope="row">1</th><td>Name</td><td>Town</td></tr><tr><th scope="row">2</th><td>Asha</td><td>Leeds</td></tr></table>',
+  a:['Click the corner where the row numbers meet the column letters','Click the letter A at the top of the first column','Close the file and open it again'],w:'Clicking A only selects the first column. Ctrl + A does the job too, or Cmd + A on a Mac.'},
+ {i:'You can pick up a whole column and slot it in somewhere else.',q:'Which order moves a column?',
+  a:['Click its letter, Cut, right-click where it should go, Insert Cut Cells','Click its letter, Copy, right-click where it should go, Insert Copied Cells','Delete the column, then press Save'],w:'Copy leaves the old column behind, so you’d have two of them.'},
+ {i:'Excel needs a sign that you’re giving it a sum to work out, not typing words.',q:'What goes at the start of a formula?',
+  a:['An equals sign =','A quotation mark "','The word “please”'],w:'Every formula you type can start with =. For example =B2+B3.'},
+ {i:'The colon in B1:B3 means “from here to here”.',q:'What will =SUM(B1:B3) show?',
+  p:grid(['A','B'],[['Mon',['10','r']],['Tue',['20','r']],['Wed',['30','r']]]),
+  a:['60','40','Wednesday'],w:'It adds all three cells: 10 + 20 + 30. You’d get 40 if it only added the first and the last.'},
+ {i:'Everybody types over the wrong cell sometimes.',q:'What’s the quickest way to put it back?',
+  a:['Ctrl + Z, or Cmd + Z on a Mac','Ctrl + Y, or Cmd + Y on a Mac','Switch the computer off'],w:'Z is undo. Y is redo, which brings back the thing you’ve just undone.'}]},
+{id:'manage',name:'Looking after your spreadsheet',about:'Saving, editing and finding your way',look:['Setting up your Spreadsheet with Quick Access Toolbar','Advanced settings for viewing Excel Spreadsheets'],q:[
+ {i:'You’ve got last month’s file open. You want a new version for this month, and to keep the old one.',q:'What do you choose?',
+  a:['File, then Save As, and give it a new name','File, then Save','File, then Print'],w:'Save writes over the old file. Some versions of Excel say Save a Copy instead of Save As.'},
+ {i:'A new workbook starts with a tab called Sheet1. Better names help you find things.',q:'How do you rename the tab?',
+  a:['Double-click the tab and type the new name','Double-click cell A1 and type the new name','Email the file to yourself'],w:'Typing in A1 only changes what’s in that cell. The tab is at the bottom of the window.'},
+ {i:'In a long list, your headings slide out of sight as you scroll down.',q:'How do you keep the top row in view?',
+  a:['View, Freeze Panes, Freeze Top Row','View, Zoom to Selection','Scroll very slowly'],w:'Zoom only makes things bigger or smaller. Freezing holds the headings still.'},
+ {i:'A cell says “Invoice for Marhc”. You only want to fix the last word.',q:'What do you do?',
+  a:['Double-click the cell, then fix the word','Click the cell once, then type the word','Delete the whole row'],w:'If you click once and type, you replace everything in the cell.'},
+ {i:'You’ve made a new workbook and you’re about to go home.',q:'Which order saves it?',
+  a:['File, Save As, choose a folder, type a name, Save','File, Save As, choose a folder, type a name, Cancel','Close the laptop and hope'],w:'Nothing is kept until you press that last Save.'}]},
+{id:'format',name:'Cell formatting',about:'Making numbers and words easy to read',look:['Formatting Cell Styles in Excel','Adding style to your Excel document'],q:[
+ {i:'You can change how a number looks without changing the number itself.',q:'You want 1234.5 to look like £1,234.50. What do you change?',
+  a:['The number format, to Currency','The number format, to Percentage','The font, to a bigger one'],w:'Currency adds the pound sign, the comma and two decimal places. Percentage would show 123450%.'},
+ {i:'Sometimes a cell fills up with hash signs.',q:'What is it telling you?',
+  p:grid(['A','B'],[['Rent',['#####','hot']],['Food',['£310','r']]]),
+  a:['The column is too narrow, so make it wider','The number is wrong, so type it again','Excel is cross with you'],w:'Your number is safe. Double-click the line between the two column letters and it will fit.'},
+ {i:'A percentage is a part of 1, so a half is 0.5.',q:'A cell has 0.25 in it. You format it as a percentage. What shows?',
+  a:['25%','0.25%','A slice of cake'],w:'Excel multiplies by 100 for you when it shows a percentage.'},
+ {i:'A long note is running over into the next cell.',q:'How do you keep it in its own cell, on more than one line?',
+  a:['Wrap Text','Merge & Centre','Spelling'],w:'Merge & Centre joins cells together, which can make sorting awkward later.'},
+ {i:'You love how one cell looks. You want another cell to match, but keep its own number.',q:'Which order does that?',
+  a:['Click the cell you like, Format Painter, click the other cell','Click the cell you like, Copy, click the other cell, Paste','Take a photo of the screen'],w:'Paste brings the contents over too. Format Painter only brings the look.'}]},
+{id:'pivot',name:'Pivot tables',about:'Turning a long list into a short answer',look:['How to Create a Pivot Table','How to use slicers and charts'],q:[
+ {i:'A pivot table takes a long list and gives you a small table back.',q:'Which job is it best for?',
+  a:['Finding the total sales for each shop','Putting a list in A to Z order','Checking your spelling'],w:'Sort is quicker for A to Z. A pivot table groups things together and adds them up.'},
+ {i:'You need a list with a heading at the top of every column.',q:'Which order makes a pivot table?',
+  a:['Click in your list, Insert, PivotTable, OK','Click in your list, Insert, Table, OK','Print the list and find some scissors'],w:'Insert, Table gives your list stripes and filter buttons. It doesn’t sum it up.'},
+ {i:'You drag your headings into boxes called Rows, Columns, Values and Filters.',q:'You want one line for each shop, with its total sales. What goes where?',
+  p:grid(['A','B'],[['Shop','Sales'],['York',['120','r']],['Bath',['80','r']],['York',['60','r']]]),
+  a:['Shop in Rows, Sales in Values','Sales in Rows, Shop in Values','Both of them in the bin'],w:'Rows is what you want a line for. Values is what gets added up. York would show 180.'},
+ {i:'You’ve fixed a number in your list, but the pivot table still shows the old total.',q:'What do you do?',
+  a:['Right-click the pivot table and choose Refresh','Press Save and wait','Raise your voice'],w:'A pivot table usually waits to be told that the list has changed.'},
+ {i:'You wanted total sales, but the heading says Count of Sales. It’s counting the rows.',q:'How do you change it to a total?',
+  a:['Value Field Settings, then Sum','Value Field Settings, then Average','Font Colour, then red'],w:'Right-click a number in the pivot table to find Value Field Settings.'}]}
+];
+
+const $=id=>document.getElementById(id), TIME=60;
+let topic,order,timer,ends,timed;
+const store={get(k){try{return localStorage.getItem('ome-'+k)}catch(e){return null}},set(k,v){try{localStorage.setItem('ome-'+k,v)}catch(e){}}};
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function show(id,cell,fx){for(const m of ['home','quiz','result'])$(m).hidden=m!==id;$('cell').textContent=cell;$('fx').textContent=fx;$('fill').hidden=true;scrollTo(0,0)}
+function stop(){clearInterval(timer);timer=null}
+
+function home(focus){
+  stop();show('home','A1','One Minute Excel');
+  $('topics').innerHTML=TOPICS.map((t,i)=>{const s=store.get(t.id);return `<button type="button" class="topic" data-i="${i}"><span class="n" aria-hidden="true">${i+1}</span><span><b>${t.name}</b><small>${t.about}</small></span><span class="last">${s?`<span><span class="sr">Last score </span>${s} / 5</span>`:'Start'}</span></button>`}).join('');
+  if(focus)document.querySelector('#home h1').focus();
+}
+$('topics').onclick=e=>{const b=e.target.closest('.topic');if(b)start(TOPICS[b.dataset.i])};
+
+function start(t){
+  topic=t;timed=!$('slow').checked;
+  order=t.q.map(()=>shuffle([0,1,2]));
+  $('qh').textContent=t.name+(timed?'. Five questions, one minute.':'. Five questions.');
+  $('form').innerHTML=t.q.map((q,n)=>`<fieldset><legend><span class="info">${q.i}</span>${n+1}. ${q.q}</legend><div>${q.p||''}${order[n].map(k=>`<label class="opt"><input type="radio" name="q${n}" value="${k}"><span>${q.a[k]}</span></label>`).join('')}</div></fieldset>`).join('')+'<button class="btn" type="submit">Submit</button>';
+  show('quiz','A'+(TOPICS.indexOf(t)+1),t.name);$('qh').focus({preventScroll:true});
+  if(timed){
+    ends=Date.now()+TIME*1000;const f=$('fill');f.hidden=false;let told=false;$('say').textContent='';
+    const tick=()=>{const left=Math.max(0,(ends-Date.now())/1000),s=Math.ceil(left);
+      $('fx').textContent=`${t.name}: ${s} second${s===1?'':'s'} left`;f.style.transform=`scaleX(${left/TIME})`;f.classList.toggle('low',left<=10);
+      if(left<=10&&!told){told=true;$('say').textContent='Ten seconds left'}
+      if(left<=0)finish(true)};
+    tick();timer=setInterval(tick,200);
+  }
+}
+$('form').onsubmit=e=>{e.preventDefault();finish(false)};
+
+function finish(up){
+  if($('quiz').hidden)return;stop();$('say').textContent='';
+  const picks=topic.q.map((_,n)=>{const r=document.querySelector(`input[name=q${n}]:checked`);return r?+r.value:null});
+  const score=picks.filter(p=>p===0).length,before=store.get(topic.id);store.set(topic.id,score);
+  show('result','A'+(TOPICS.indexOf(topic)+1),`${topic.name}: ${score} out of 5`);
+  $('rh').textContent=(up?'Time’s up. ':'')+`You got ${score} out of 5`;
+  $('cells').innerHTML=picks.map(p=>p===0?'<i class="y">✓</i>':'<i class="n">✗</i>').join('');
+  const look=topic.look.map(l=>`“${l}”`).join(' or ');
+  const line=score===5?'All five. You know this one.':score>=3?'You’ve got most of this.':'This one’s worth another look.';
+  const change=before!==null&&+before!==score?` Last time you got ${before}.`:'';
+  $('next').innerHTML=`<p><b>${line}</b>${change}</p><p>${score===5?'Try another topic, or go a bit further with':'Have another look at'} ${look} in <a href="https://www.udemy.com/course/learn-excel-from-scratch/">the course</a>${score===5?'.':', then come back and see what you get.'}</p>`;
+  $('answers').innerHTML=topic.q.map((q,n)=>{const p=picks[n];
+    return `<div class="ans"><p class="why">${q.i}</p><h3>${n+1}. ${q.q}</h3>`+(p===0?`<p><span class="mark ok">Right.</span> ${q.a[0]}</p>`:`<p><span class="mark no">${p===null?'Not answered.':'Not this time.'}</span>${p===null?'':' You chose: '+q.a[p]}</p><p><span class="mark ok">Answer:</span> ${q.a[0]}</p>`)+`<p class="why">${q.w}</p></div>`}).join('');
+  $('rh').focus({preventScroll:true});
+}
+$('again').onclick=()=>start(topic);$('back').onclick=$('back2').onclick=()=>home(true);
+home();
+</script>
+</body>
+</html>
