@@ -36,6 +36,9 @@ p{margin:0 0 1rem;max-width:38rem}
 .tabs button{font:inherit;font-weight:700;font-size:1rem;border:1px solid var(--line);border-bottom:0;background:var(--head);color:var(--ink);padding:.6rem 1rem;border-radius:5px 5px 0 0;cursor:pointer}
 .tabs button[aria-selected=true]{background:var(--sel);border-color:var(--sel);color:#fff}
 .now{background:var(--sel-pale);padding:.9rem 1.1rem;font-size:1.12rem;margin:0 0 1.1rem;max-width:none}
+.clock{margin:0 0 1.1rem;font-size:1.12rem}
+.clock b{font:700 1.5rem var(--cell);white-space:nowrap;margin-left:.2rem}
+.clock span{display:block;color:var(--soft);font-size:1rem}
 .time{margin:0 0 1rem}
 .time label{display:block;font-weight:700;font-size:1.15rem;margin-bottom:.2rem}
 .time div{display:flex;gap:.8rem;align-items:center}
@@ -62,7 +65,6 @@ p{margin:0 0 1rem;max-width:38rem}
 .btn.quiet:hover{background:var(--sel-pale)}
 button:focus-visible,a:focus-visible,.time input:focus-visible{outline:3px solid var(--sun);outline-offset:2px;box-shadow:0 0 0 2px var(--ink)}
 .row{display:flex;flex-wrap:wrap;gap:.7rem;margin:0 0 .6rem}
-.said{min-height:1.6em;margin:0;color:var(--soft)}
 footer{border-top:1px solid var(--line);background:var(--head);padding:1rem 1.25rem;font-size:.92rem;color:var(--soft)}
 footer p{margin:0;max-width:none}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
@@ -84,6 +86,7 @@ footer p{margin:0;max-width:none}
     </div>
 
     <section id="s1" role="tabpanel" aria-labelledby="t1">
+      <p class="clock">Your clock says it’s <b id="tick"></b><span>This sheet is linked to the time on your computer or phone.</span></p>
       <p>Midnight gets to each country at a different time. Move the slider and watch. When midnight reaches a place, its row turns yellow.</p>
       <div class="time">
         <label for="slide">Move the slider</label>
@@ -94,10 +97,6 @@ footer p{margin:0;max-width:none}
       <h2>How does it know?</h2>
       <p>Click a box in the last column and look at the top of the page. That’s the formula. It asks one question: has your clock reached their midnight yet?</p>
       <p>It’s the same small formula in every row. Each place gives its own answer.</p>
-      <h2>If you’d like it in your own Excel</h2>
-      <p>Copy the sheet, open a blank workbook, click cell A1 and paste. The formulas come with it. If a time shows as a long number, format that cell as a date.</p>
-      <div class="row"><button class="btn" type="button" data-copy="wave">Copy this sheet</button></div>
-      <p class="said" role="status" id="said1"></p>
     </section>
 
     <section id="s2" role="tabpanel" aria-labelledby="t2" hidden>
@@ -109,10 +108,8 @@ footer p{margin:0;max-width:none}
       <div class="wrap"><table class="sheet" id="sum" aria-label="What the diary can tell you"></table></div>
       <p>Counting tells you what happened. Asking what might come next is called inference. The guess carries on the line your numbers have been making.</p>
       <p>A pattern isn’t a reason. The sheet can show you that your walks are getting longer. It can’t tell you why, but you might know.</p>
-      <h2>Keep it</h2>
-      <p>What you type stays on this device, in this browser. Nobody else sees it, and that includes me. To keep it for good, copy it into your own Excel. Click cell A1 in a blank sheet and paste.</p>
-      <div class="row"><button class="btn" type="button" data-copy="log">Copy the diary</button></div>
-      <p class="said" role="status" id="said2"></p>
+      <h2>It stays with you</h2>
+      <p>What you type stays on this device, in this browser. Nobody else sees it, and that includes me.</p>
     </section>
   </main>
   <footer><p>Made by Lita Doolan to go with Learn Excel for Business Today on Udemy. Got a minute? Try the <a href="../">One Minute Excel</a> quiz. Clock changes are for 1 January 2027. This page isn’t connected with Microsoft.</p></footer>
@@ -172,11 +169,12 @@ function wave(){
     next?`It’s already 2027 in ${done} of these ${PLACES.length} places. ${next[0]} is next${live?', at '+when(next[1])+' on your clock':''}.`:'It’s 2027 everywhere on the list.');
   if(live)$('slide').value=Math.max(0,Math.min(1620,(t-START)/6e4));
   $('slide').setAttribute('aria-valuetext',when(START+$('slide').value*6e4));
-  if(pick&&pick.dataset.c==='B'+CL&&T.contains(pick))show(pick);
+  if(pick&&$('fx').textContent!==(live?'=NOW()':when(t))&&pick.dataset.c==='B'+CL&&T.contains(pick))show(pick);
 }
 $('slide').oninput=e=>{live=false;t=START+e.target.value*6e4;wave()};
 $('live').onclick=()=>{live=true;wave()};
-wave();setInterval(()=>{if(live)wave()},15000);
+const tick=()=>{$('tick').textContent=new Intl.DateTimeFormat('en-GB',{hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'}).format(Date.now());if(live)wave()};
+tick();setInterval(tick,1000);
 
 /* sheet two */
 const KEY='new-year-log', DEMO=[['2027-01-02','Walk by the river',20],['2027-01-09','Walk to the shops',25],['2027-01-16','Walk in the park',30],['2027-01-23','Long walk',35]];
@@ -235,19 +233,6 @@ $('t1').onclick=()=>tab(1);$('t2').onclick=()=>tab(2);
 document.querySelector('.tabs').onkeydown=e=>{if(/^Arrow(Left|Right)$/.test(e.key)){const n=$('t1').tabIndex===0?2:1;tab(n);$('t'+n).focus()}};
 if(location.hash==='#track')tab(2);
 
-/* copy for pasting into Excel */
-const safe=s=>{s=String(s??'').replace(/[\t\r\n]+/g,' ');return /^[=+\-@]/.test(s)?"'"+s:s};
-document.querySelectorAll('[data-copy]').forEach(b=>b.onclick=async()=>{let out;
-  if(b.dataset.copy==='wave'){out=[['Place','Hours ahead of London','Midnight there, on your clock','Is it 2027 yet?'],
-    ...PLACES.map(([p,h],i)=>[p,h,`=$B$${CL+1}-B${first+i}/24+$B$${CL+2}/24`,`=IF($B$${CL}>=C${first+i},"Already 2027","Still 2026")`]),
-    [],['Your clock','=NOW()'],['Midnight in London','=DATE(2027,1,1)'],['Your hours ahead of London',YOU]]}
-  else{const S=[...$('sum').tBodies[0].rows].map(r=>[r.cells[1].textContent,r.cells[2].dataset.f]);out=[['Date','What happened','How much']];
-    log.forEach(r=>{const m=/^(\d+)-(\d+)-(\d+)$/.exec(r[0]);out.push([m?`=DATE(${+m[1]},${+m[2]},${+m[3]})`:'',safe(r[1]),r[2]??''])});
-    while(out.length<S.length)out.push(['','','']);S.forEach((s,i)=>out[i].push('',s[0],s[1]))}
-  const text=out.map(r=>r.join('\t')).join('\n'),say=$(b.dataset.copy==='wave'?'said1':'said2');
-  try{await navigator.clipboard.writeText(text);say.textContent='Copied. Now paste it into cell A1 of a blank sheet.'}
-  catch(e){const a=document.createElement('textarea');a.value=text;document.body.append(a);a.select();const ok=document.execCommand('copy');a.remove();b.focus();say.textContent=ok?'Copied. Now paste it into cell A1 of a blank sheet.':'Your browser wouldn’t let the page copy. You can still use it here.'}
-});
 </script>
 </body>
 </html>
