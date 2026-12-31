@@ -7,13 +7,15 @@
 <meta name="description" content="A small spreadsheet you can use on the page. Watch the New Year move round the world, then track something of your own.">
 <meta property="og:title" content="Where is the New Year now?">
 <meta property="og:description" content="A small spreadsheet you can use on the page. Nothing to download.">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='5' fill='%231d6b52'/><path d='M7 12h18M7 20h18M13 7v18' stroke='white' stroke-width='2.5'/></svg>">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='5' fill='%23256f6b'/><path d='M7 12h18M7 20h18M13 7v18' stroke='white' stroke-width='2.5'/></svg>">
 <style>
 :root{
-  --ink:#14281f; --soft:#4d6158; --line:#cfdad4; --head:#edf3ef; --paper:#fff; --desk:#dfe9e3;
-  --sel:#1d6b52; --sel-pale:#e2f1ea; --sun:#ffcf4a; --miss:#a33a1e; --miss-pale:#fdeee8;
+  /* colours from the Temporal Collapse poster: cream, teal, gold, terracotta */
+  --ink:#33343b; --soft:#6a675f; --line:#e6dccf; --head:#faf5ee; --paper:#fffdfa; --desk:#f4ebe0;
+  --sel:#256f6b; --sel-pale:#e6f1ef; --sun:#d9a441; --gold:#f6e0a8; --gold-line:#ecd08a; --clay:#b05a48;
   --cell:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
-  --body:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",sans-serif;
+  --body:"Avenir Next",Avenir,"Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",sans-serif;
+  --title:Futura,"Avenir Next","Century Gothic",Jost,"Segoe UI",system-ui,sans-serif;
 }
 *{box-sizing:border-box}
 [hidden]{display:none!important}
@@ -69,6 +71,51 @@ footer{border-top:1px solid var(--line);background:var(--head);padding:1rem 1.25
 footer p{margin:0;max-width:none}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 @media(max-width:34rem){main{padding-inline:.7rem}.sheet{font-size:.84rem}.sheet td{padding:.4rem .3rem}.sheet td.h{font-size:.8rem}.sheet tbody th{width:1.3rem;padding-inline:.1rem}}
+
+/* the look */
+@media(min-width:54rem){.book{border:0;border-radius:14px;margin:2.6rem auto;box-shadow:0 1px 2px rgba(80,60,30,.05),0 18px 50px -20px rgba(110,80,40,.28)}}
+.bar .top{font-size:.88rem}
+.bar .name{background:var(--desk);color:var(--sel);border-color:var(--line)}
+.bar .words{padding-block:.5rem .6rem;font-size:.92rem;background:var(--paper)}
+main{padding-block:2rem 2.6rem}
+h1{font-family:var(--title);font-weight:500;letter-spacing:-.015em;line-height:1.1;font-size:clamp(1.9rem,6vw,2.75rem);margin-bottom:.5rem}
+h2{font-family:var(--title);font-weight:500;font-size:1.3rem;color:var(--sel);margin-top:2.3rem}
+strong{font-weight:600}
+.tabs{gap:1.6rem;border-bottom:1px solid var(--line);margin:1.4rem 0 1.7rem}
+.tabs button,.tabs button[aria-selected=true]{background:none;border:0;border-bottom:3px solid transparent;border-radius:0;padding:.55rem 0;margin-bottom:-1px;font-weight:600;color:var(--soft)}
+.tabs button[aria-selected=true]{color:var(--sel);border-bottom-color:var(--sun)}
+.tabs button:hover{color:var(--sel)}
+.clock{font-size:1.05rem}
+.clock b{font:500 1.9rem/1 var(--title);font-variant-numeric:tabular-nums;color:var(--sel)}
+.clock span{font-size:.95rem;margin-top:.15rem}
+.time label{font-family:var(--title);font-weight:500}
+.time input{-webkit-appearance:none;appearance:none;background:none}
+.time input::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(90deg,var(--sun),#e9c98a 45%,#d9b3a6 75%,#8fbab4)}
+.time input::-moz-range-track{height:6px;border-radius:3px;background:linear-gradient(90deg,var(--sun),#e9c98a 45%,#d9b3a6 75%,#8fbab4)}
+.time input::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;margin-top:-10px;border-radius:50%;background:var(--paper);border:3px solid var(--sel);box-shadow:0 2px 6px rgba(60,50,30,.22)}
+.time input::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:var(--paper);border:3px solid var(--sel);box-shadow:0 2px 6px rgba(60,50,30,.22)}
+.now{background:var(--sel-pale);border-radius:10px;font-size:1.05rem}
+.sheet{font-variant-numeric:tabular-nums}
+.sheet th{background:var(--head);color:#7d776c;font-size:.76rem}
+.sheet td{padding:.6rem .7rem}
+.sheet td.h{background:var(--desk);color:var(--ink);font-weight:600;font-size:.88rem;border-color:#dccfbd;vertical-align:bottom}
+.sheet td.l{font-weight:600}
+.sheet td.e{background:#fff}
+.sheet td.gap{background:var(--head)}
+.sheet tbody tr td{transition:background-color .35s ease}
+.sheet tr.done td:not(.h){background:var(--gold);border-color:var(--gold-line)}
+.sheet tr.next td:not(.h){background:var(--sel-pale)}
+.sheet tr.next td:last-child{color:var(--sel);font-weight:600}
+#wave tr td:last-child:not([colspan]):not(.h){white-space:nowrap}
+.sheet .land{color:var(--soft)}
+.sheet tr.done .land{color:#65583a}
+.sheet td:focus-visible,.sheet td.on,.sheet td input:focus{outline-width:2px;outline-color:var(--sel)}
+.btn{border-radius:999px;border-width:1.5px;font-weight:600;padding:.55rem 1.25rem}
+.btn:hover{background:#1b5854;border-color:#1b5854}
+.btn.quiet{background:transparent}
+footer{background:var(--desk);border-top:0;color:#5f5b53}
+@media(prefers-reduced-motion:reduce){.sheet tbody tr td{transition:none}}
+@media(max-width:34rem){.sheet td{padding:.5rem .32rem}.sheet td.h{font-size:.76rem}.tabs{gap:1.3rem}.sheet .land{display:block}#wave tr td:last-child:not([colspan]):not(.h){white-space:normal}}
 </style>
 </head>
 <body>
@@ -158,13 +205,15 @@ line(w,CL-1,[wide(cell('A'+(CL-1),'The page fills these in for you. The sums abo
 line(w,CL,[cell('A'+CL,'Your clock',{k:'l'}),wide(cell('B'+CL,'',{f:'=NOW()'}),3)]);
 line(w,CL+1,[cell('A'+(CL+1),'Midnight in London',{k:'l'}),wide(cell('B'+(CL+1),'1 Jan 2027 00:00',{f:'=DATE(2027,1,1)',w:'The moment the New Year starts in London. Every place above looks back at this box.'}),3)]);
 line(w,CL+2,[cell('A'+(CL+2),'Your hours ahead of London',{k:'l'}),wide(cell('B'+(CL+2),sign(YOU),{w:'Your device told the page this. It isn’t sent anywhere.'}),3)]);
+/* the town, then the country a little quieter */
+PLACES.forEach(([p],i)=>{const d=$('wave').querySelector('[data-c=A'+(first+i)+']'),k=p.indexOf(', '),m=document.createElement('span');m.className='land';m.textContent=p.slice(k+2);d.textContent=p.slice(0,k)+', ';d.append(m)});
 function wave(){
   const T=$('wave');if(live)t=Date.now();
   const b1=T.querySelector('[data-c=B'+CL+']');b1.textContent=when(t);
   b1.dataset.f=live?'=NOW()':when(t);b1.dataset.w=live?'The clock on your own device, right now.':'You moved this with the slider. Press Back to now for the real time.';
   let done=0,next=null;
   PLACES.forEach(([p,h],i)=>{const d=T.querySelector('[data-c=D'+(first+i)+']'),yes=t>=NY-h*H;
-    d.textContent=yes?'Already 2027':'Still 2026';d.parentNode.classList.toggle('done',yes);if(yes)done++;else if(!next)next=[p.split(',')[0],NY-h*H]});
+    d.textContent=yes?'Already 2027':'Still 2026';d.parentNode.classList.toggle('done',yes);const nx=!yes&&!next;d.parentNode.classList.toggle('next',nx);if(yes)done++;else if(nx)next=[p.split(',')[0],NY-h*H]});
   $('now').textContent=(live?'':when(t)+'. ')+(done===0?`It’s still 2026 everywhere. ${next[0]} goes first.`:
     next?`It’s already 2027 in ${done} of these ${PLACES.length} places. ${next[0]} is next${live?', at '+when(next[1])+' on your clock':''}.`:'It’s 2027 everywhere on the list.');
   if(live)$('slide').value=Math.max(0,Math.min(1620,(t-START)/6e4));
