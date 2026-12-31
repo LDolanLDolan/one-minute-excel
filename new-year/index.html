@@ -36,10 +36,11 @@ p{margin:0 0 1rem;max-width:38rem}
 .tabs button{font:inherit;font-weight:700;font-size:1rem;border:1px solid var(--line);border-bottom:0;background:var(--head);color:var(--ink);padding:.6rem 1rem;border-radius:5px 5px 0 0;cursor:pointer}
 .tabs button[aria-selected=true]{background:var(--sel);border-color:var(--sel);color:#fff}
 .now{background:var(--sel-pale);padding:.9rem 1.1rem;font-size:1.12rem;margin:0 0 1.1rem;max-width:none}
-.time{margin:0 0 1.2rem}
-.time label{display:block;font-weight:700;margin-bottom:.3rem}
+.time{margin:0 0 1rem}
+.time label{display:block;font-weight:700;font-size:1.15rem;margin-bottom:.2rem}
 .time div{display:flex;gap:.8rem;align-items:center}
-.time input{flex:1;min-width:0;accent-color:var(--sel);height:2rem}
+.time input{flex:1;min-width:0;accent-color:var(--sel);height:2.6rem;cursor:grab}
+.sheet td.gap{background:var(--head);color:var(--soft);font-size:.92rem;cursor:default}
 .wrap{overflow-x:auto;margin:0 0 1.1rem}
 .sheet{border-collapse:collapse;width:100%;font-size:.98rem}
 .sheet th{background:var(--head);color:var(--soft);font:400 .85rem var(--cell);border:1px solid var(--line);padding:.2rem .3rem}
@@ -71,44 +72,46 @@ footer p{margin:0;max-width:none}
 <body>
 <div class="book">
   <div class="bar">
-    <div class="top"><span class="name" id="cell">A1</span><span class="fx" id="fx">Click any cell</span></div>
-    <p class="words" id="words" aria-live="polite">You’ll see what’s inside it up here, the way you do in Excel.</p>
+    <div class="top"><span class="name" id="cell">A1</span><span class="fx" id="fx">Where is the New Year now?</span></div>
+    <p class="words" id="words" aria-live="polite">Click any box in the sheet to see the formula inside it.</p>
   </div>
   <main>
     <h1>Where is the New Year now?</h1>
-    <p>It takes more than a day to get round the world. This little spreadsheet follows it, using the clock on your own device. There’s nothing to download.</p>
+    <p>This is just to show you something. <strong>There’s nothing to fill in.</strong></p>
     <div class="tabs" role="tablist" aria-label="Sheets">
       <button role="tab" id="t1" aria-controls="s1" aria-selected="true">New Year wave</button>
       <button role="tab" id="t2" aria-controls="s2" aria-selected="false" tabindex="-1">Track your year</button>
     </div>
 
     <section id="s1" role="tabpanel" aria-labelledby="t1">
-      <p class="now" id="now"></p>
+      <p>Midnight gets to each country at a different time. Move the slider and watch. When midnight reaches a place, its row turns yellow.</p>
       <div class="time">
-        <label for="slide">Slide to move the time</label>
-        <div><input type="range" id="slide" min="0" max="1620" step="15"><button class="btn quiet" type="button" id="live">Now</button></div>
+        <label for="slide">Move the slider</label>
+        <div><input type="range" id="slide" min="0" max="1620" step="15"><button class="btn quiet" type="button" id="live">Back to now</button></div>
       </div>
+      <p class="now" id="now"></p>
       <div class="wrap"><table class="sheet" id="wave" aria-label="New Year wave"></table></div>
-      <h2>How it works</h2>
-      <p>Excel counts time in days, so an hour is 1/24. That’s why the formula divides by 24.</p>
-      <p>The $ signs keep every row looking at the same box. You can copy the formula down and it still works. Same formula, different place.</p>
-      <h2>Try it in your own Excel</h2>
+      <h2>How does it know?</h2>
+      <p>Click a box in the last column and look at the top of the page. That’s the formula. It asks one question: has your clock reached their midnight yet?</p>
+      <p>It’s the same small formula in every row. Each place gives its own answer.</p>
+      <h2>If you’d like it in your own Excel</h2>
       <p>Copy the sheet, open a blank workbook, click cell A1 and paste. The formulas come with it. If a time shows as a long number, format that cell as a date.</p>
       <div class="row"><button class="btn" type="button" data-copy="wave">Copy this sheet</button></div>
       <p class="said" role="status" id="said1"></p>
     </section>
 
     <section id="s2" role="tabpanel" aria-labelledby="t2" hidden>
-      <p>Pick one thing to follow through the year. It might be minutes walked, pages read or cups of tea. Add a row each time it happens. The rows here are made up, so type over them.</p>
-      <div class="wrap"><table class="sheet" id="log" aria-label="Your log"></table></div>
+      <p>This one is a diary with numbers. Here, somebody has been writing down their walks, and how many minutes each one took. They’re made up, to show you how it works.</p>
+      <p>You don’t need to fill this in either. If you’d like to keep your own, clear it and add a row each time something happens. It could be walks, pages read or cups of tea.</p>
+      <div class="wrap"><table class="sheet" id="log" aria-label="The diary"></table></div>
       <div class="row"><button class="btn" type="button" id="add">Add a row</button><button class="btn quiet" type="button" id="clear">Clear it and start mine</button></div>
-      <h2>What your log says</h2>
-      <div class="wrap"><table class="sheet" id="sum" aria-label="What your log says"></table></div>
+      <h2>What the diary can tell you</h2>
+      <div class="wrap"><table class="sheet" id="sum" aria-label="What the diary can tell you"></table></div>
       <p>Counting tells you what happened. Asking what might come next is called inference. The guess carries on the line your numbers have been making.</p>
       <p>A pattern isn’t a reason. The sheet can show you that your walks are getting longer. It can’t tell you why, but you might know.</p>
       <h2>Keep it</h2>
       <p>What you type stays on this device, in this browser. Nobody else sees it, and that includes me. To keep it for good, copy it into your own Excel. Click cell A1 in a blank sheet and paste.</p>
-      <div class="row"><button class="btn" type="button" data-copy="log">Copy my log</button></div>
+      <div class="row"><button class="btn" type="button" data-copy="log">Copy the diary</button></div>
       <p class="said" role="status" id="said2"></p>
     </section>
   </main>
@@ -123,7 +126,7 @@ const YOU=-new Date(NY).getTimezoneOffset()/60;         // your hours ahead of L
 let live=true, t=Date.now(), pick=null;
 const sign=n=>n>0?'+'+n:String(n);
 const when=ms=>new Intl.DateTimeFormat('en-GB',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(ms).replace(/,/g,'');
-const first=6;
+const first=2, CL=first+PLACES.length+1;   // places start at row 2; the clock sits underneath them
 
 function show(td,move){
   if(pick)pick.classList.remove('on');
@@ -146,29 +149,30 @@ function line(body,n,cells){const r=document.createElement('tr'),h=document.crea
 
 /* sheet one */
 const w=frame($('wave'),['A','B','C','D']);
-line(w,1,[cell('A1','Your time',{k:'l'}),cell('B1','',{f:'=NOW()'}),cell('C1',''),cell('D1','')]);
-line(w,2,[cell('A2','Midnight in London',{k:'l'}),cell('B2','1 Jan 2027 00:00',{f:'=DATE(2027,1,1)',w:'The moment the New Year starts in London. Every row below looks back at this box.'}),cell('C2',''),cell('D2','')]);
-line(w,3,[cell('A3','Your hours ahead of London',{k:'l'}),cell('B3',sign(YOU),{w:'Your device told the page this. It isn’t sent anywhere.'}),cell('C3',''),cell('D3','')]);
-line(w,4,['A4','B4','C4','D4'].map(c=>cell(c,'')));
-line(w,5,[cell('A5','Place',{k:'h'}),cell('B5','Hours ahead of London',{k:'h'}),cell('C5','Midnight there, on your clock',{k:'h'}),cell('D5','Has it happened?',{k:'h'})]);
+line(w,1,[cell('A1','Place',{k:'h'}),cell('B1','Hours ahead of London',{k:'h'}),cell('C1','Midnight there, on your clock',{k:'h'}),cell('D1','Is it 2027 yet?',{k:'h'})]);
 PLACES.forEach(([p,h],i)=>{const n=first+i,at=NY-h*H;
   line(w,n,[cell('A'+n,p),cell('B'+n,sign(h)),
-   cell('C'+n,when(at),{f:`=$B$2-B${n}/24+$B$3/24`,w:`Take London’s midnight, move it ${h===0?'nowhere at all':Math.abs(h)+' hours '+(h>0?'earlier':'later')} for ${p.split(',')[0]}, then turn it into your time.`}),
-   cell('D'+n,'',{f:`=IF($B$1>=C${n},"Already 2027","Still 2026")`,w:'If your time has reached their midnight, say “Already 2027”. If it hasn’t, say “Still 2026”.'})]);
+   cell('C'+n,when(at),{f:`=$B$${CL+1}-B${n}/24+$B$${CL+2}/24`,w:`Take London’s midnight, move it ${h===0?'nowhere at all':Math.abs(h)+' hours '+(h>0?'earlier':'later')} for ${p.split(',')[0]}, then turn it into your time.`}),
+   cell('D'+n,'',{f:`=IF($B$${CL}>=C${n},"Already 2027","Still 2026")`,w:'Has your clock reached their midnight? If it has, say “Already 2027”. If it hasn’t, say “Still 2026”.'})]);
 });
+/* the three boxes the sums use. Each one runs across to the edge, so there are no empty boxes */
+const wide=(d,n)=>{d.colSpan=n;return d};
+line(w,CL-1,[wide(cell('A'+(CL-1),'The page fills these in for you. The sums above use them.',{k:'gap',w:'This line is only a note.'}),4)]);
+line(w,CL,[cell('A'+CL,'Your clock',{k:'l'}),wide(cell('B'+CL,'',{f:'=NOW()'}),3)]);
+line(w,CL+1,[cell('A'+(CL+1),'Midnight in London',{k:'l'}),wide(cell('B'+(CL+1),'1 Jan 2027 00:00',{f:'=DATE(2027,1,1)',w:'The moment the New Year starts in London. Every place above looks back at this box.'}),3)]);
+line(w,CL+2,[cell('A'+(CL+2),'Your hours ahead of London',{k:'l'}),wide(cell('B'+(CL+2),sign(YOU),{w:'Your device told the page this. It isn’t sent anywhere.'}),3)]);
 function wave(){
   const T=$('wave');if(live)t=Date.now();
-  const b1=T.querySelector('[data-c=B1]');b1.textContent=when(t);
-  b1.dataset.f=live?'=NOW()':when(t);b1.dataset.w=live?'The clock on your own device, right now.':'You moved the time with the slider. Press Now to go back to the clock.';
+  const b1=T.querySelector('[data-c=B'+CL+']');b1.textContent=when(t);
+  b1.dataset.f=live?'=NOW()':when(t);b1.dataset.w=live?'The clock on your own device, right now.':'You moved this with the slider. Press Back to now for the real time.';
   let done=0,next=null;
   PLACES.forEach(([p,h],i)=>{const d=T.querySelector('[data-c=D'+(first+i)+']'),yes=t>=NY-h*H;
     d.textContent=yes?'Already 2027':'Still 2026';d.parentNode.classList.toggle('done',yes);if(yes)done++;else if(!next)next=[p.split(',')[0],NY-h*H]});
-  $('now').textContent=done===0?`It’s still 2026 everywhere. ${next[0]} goes first, at ${when(next[1])} on your clock.`:
-    next?`${done} of these ${PLACES.length} places ${done===1?'is':'are'} already in 2027. Next is ${next[0]}, at ${when(next[1])} on your clock.`:
-    'Everybody’s in 2027 now. Slide the time back to watch it go round again.';
+  $('now').textContent=(live?'':when(t)+'. ')+(done===0?`It’s still 2026 everywhere. ${next[0]} goes first.`:
+    next?`It’s already 2027 in ${done} of these ${PLACES.length} places. ${next[0]} is next${live?', at '+when(next[1])+' on your clock':''}.`:'It’s 2027 everywhere on the list.');
   if(live)$('slide').value=Math.max(0,Math.min(1620,(t-START)/6e4));
   $('slide').setAttribute('aria-valuetext',when(START+$('slide').value*6e4));
-  if(pick&&pick.dataset.c==='B1'&&T.contains(pick))show(pick);
+  if(pick&&pick.dataset.c==='B'+CL&&T.contains(pick))show(pick);
 }
 $('slide').oninput=e=>{live=false;t=START+e.target.value*6e4;wave()};
 $('live').onclick=()=>{live=true;wave()};
@@ -226,7 +230,7 @@ document.querySelectorAll('.sheet').forEach(T=>{
 
 /* the two sheets */
 function tab(n){[1,2].forEach(i=>{const on=i===n;$('t'+i).setAttribute('aria-selected',on);$('t'+i).tabIndex=on?0:-1;$('s'+i).hidden=!on});
-  if(pick)pick.classList.remove('on');pick=null;$('cell').textContent=n===1?'A1':'E1';$('fx').textContent='Click any cell';$('words').textContent='You’ll see what’s inside it up here, the way you do in Excel.'}
+  if(pick)pick.classList.remove('on');pick=null;$('cell').textContent=n===1?'A1':'E1';$('fx').textContent=n===1?'Where is the New Year now?':'Track your year';$('words').textContent='Click any box in the sheet to see the formula inside it.'}
 $('t1').onclick=()=>tab(1);$('t2').onclick=()=>tab(2);
 document.querySelector('.tabs').onkeydown=e=>{if(/^Arrow(Left|Right)$/.test(e.key)){const n=$('t1').tabIndex===0?2:1;tab(n);$('t'+n).focus()}};
 if(location.hash==='#track')tab(2);
@@ -234,8 +238,9 @@ if(location.hash==='#track')tab(2);
 /* copy for pasting into Excel */
 const safe=s=>{s=String(s??'').replace(/[\t\r\n]+/g,' ');return /^[=+\-@]/.test(s)?"'"+s:s};
 document.querySelectorAll('[data-copy]').forEach(b=>b.onclick=async()=>{let out;
-  if(b.dataset.copy==='wave'){out=[['Your time','=NOW()'],['Midnight in London','=DATE(2027,1,1)'],['Your hours ahead of London',YOU],[],['Place','Hours ahead of London','Midnight there, on your clock','Has it happened?'],
-    ...PLACES.map(([p,h],i)=>[p,h,`=$B$2-B${first+i}/24+$B$3/24`,`=IF($B$1>=C${first+i},"Already 2027","Still 2026")`])]}
+  if(b.dataset.copy==='wave'){out=[['Place','Hours ahead of London','Midnight there, on your clock','Is it 2027 yet?'],
+    ...PLACES.map(([p,h],i)=>[p,h,`=$B$${CL+1}-B${first+i}/24+$B$${CL+2}/24`,`=IF($B$${CL}>=C${first+i},"Already 2027","Still 2026")`]),
+    [],['Your clock','=NOW()'],['Midnight in London','=DATE(2027,1,1)'],['Your hours ahead of London',YOU]]}
   else{const S=[...$('sum').tBodies[0].rows].map(r=>[r.cells[1].textContent,r.cells[2].dataset.f]);out=[['Date','What happened','How much']];
     log.forEach(r=>{const m=/^(\d+)-(\d+)-(\d+)$/.exec(r[0]);out.push([m?`=DATE(${+m[1]},${+m[2]},${+m[3]})`:'',safe(r[1]),r[2]??''])});
     while(out.length<S.length)out.push(['','','']);S.forEach((s,i)=>out[i].push('',s[0],s[1]))}
