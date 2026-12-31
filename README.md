@@ -15,6 +15,12 @@ If you'd rather take your time, tick the box on the first page and there's no cl
 
 It goes with the free course [Learn Excel for Business Today](https://www.udemy.com/course/learn-excel-from-scratch/) on Udemy.
 
+## Where is the New Year now?
+
+A small spreadsheet that works on the page: https://ldolanldolan.github.io/one-minute-excel/new-year/
+
+Watch the New Year go round the world, then track something of your own. Click any cell to see its formula. What you type stays on your own device. The places are in `new-year/index.html`, under `PLACES`.
+
 ## Changing the questions
 
 Everything is in `index.html`. Look for `TOPICS`. In each question the first answer is the right one, and the page mixes up the order.
